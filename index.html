@@ -3,287 +3,521 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Interior Design Showcase + Person + Calculator</title>
+  <title>Prime House Interiors · 3D Showcase</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      overflow: hidden;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    #info {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      background: rgba(0, 0, 0, 0.7);
-      color: white;
-      padding: 12px 24px;
-      border-radius: 40px;
-      backdrop-filter: blur(8px);
-      pointer-events: none;
-      z-index: 10;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-      border-left: 4px solid #ffaa00;
-    }
-    #info h1 {
-      margin: 0;
-      font-size: 1.4rem;
-      font-weight: 400;
-      letter-spacing: 1px;
-    }
-    #info span {
-      color: #ffaa00;
-      font-weight: 600;
+      background: #0b0e14;
+      color: #fff;
+      overflow: hidden;
     }
 
-    /* Price display */
-    #price-total {
+    /* ---------- NAVBAR ---------- */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 68px;
+      background: rgba(8, 12, 20, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 170, 0, 0.25);
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #fff;
+    }
+    .brand .dot { width: 10px; height: 10px; background: #ffaa00; border-radius: 50%; }
+    .brand span { color: #ffaa00; }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-links button {
+      background: transparent;
+      border: none;
+      color: #b8bcc8;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 30px;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+    .nav-links button:hover { color: #ffaa00; }
+    .nav-links button.active { color: #111; background: #ffaa00; font-weight: 700; }
+
+    /* ---------- PAGES ---------- */
+    .page {
       position: absolute;
-      top: 20px;
-      right: 20px;
-      background: rgba(0, 0, 0, 0.75);
-      color: white;
-      padding: 15px 30px;
+      top: 68px; left: 0;
+      width: 100%;
+      height: calc(100vh - 68px);
+      display: none;
+      overflow: hidden;
+    }
+    .page.active { display: block; }
+    .canvas-container { width: 100%; height: 100%; position: relative; }
+
+    /* ---------- 3D UI OVERLAYS ---------- */
+    .top-info {
+      position: absolute;
+      top: 18px; left: 20px;
+      background: rgba(0,0,0,0.7);
+      padding: 10px 22px;
       border-radius: 40px;
       backdrop-filter: blur(8px);
-      font-size: 1.3rem;
-      font-weight: 600;
+      border-left: 4px solid #ffaa00;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .top-info h1 { font-size: 1.2rem; font-weight: 400; letter-spacing: 1px; }
+    .top-info span { color: #ffaa00; font-weight: 700; }
+
+    .price-panel {
+      position: absolute;
+      top: 18px; right: 20px;
+      background: rgba(0,0,0,0.78);
+      padding: 12px 26px;
+      border-radius: 40px;
+      backdrop-filter: blur(8px);
       border-right: 4px solid #ffaa00;
       z-index: 10;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 4px;
+      gap: 3px;
+      min-width: 180px;
     }
-    #price-total .line {
-      display: flex;
-      justify-content: space-between;
-      width: 100%;
-      font-size: 0.9rem;
-      opacity: 0.9;
+    .price-panel .line {
+      display: flex; justify-content: space-between; width: 100%;
+      font-size: 0.82rem; opacity: 0.9;
     }
-    #price-total .line span:first-child {
-      color: #ccc;
-      font-weight: 400;
-    }
-    #price-total .line span:last-child {
-      color: #ffaa00;
-      font-weight: 600;
-    }
-    #price-total .grand {
-      font-size: 1.6rem;
-      color: #ffaa00;
-      font-weight: 700;
-      margin-top: 4px;
+    .price-panel .line span:first-child { color: #aaa; }
+    .price-panel .line span:last-child { color: #ffaa00; font-weight: 600; }
+    .price-panel .grand {
+      font-size: 1.4rem; color: #ffaa00; font-weight: 700; margin-top: 3px;
     }
 
-    /* Controls panel */
-    #controls {
+    .bottom-controls {
       position: absolute;
-      bottom: 30px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      background: rgba(30, 30, 30, 0.85);
-      padding: 18px 28px;
-      border-radius: 40px;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.15);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      gap: 10px;
+      background: rgba(18, 22, 32, 0.9);
+      padding: 14px 22px;
+      border-radius: 36px;
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12);
       z-index: 20;
-      pointer-events: auto;
-      max-width: 95vw;
+      max-width: 96vw;
     }
     .color-row {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      justify-content: center;
+      display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
     }
     .color-option {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      transition: transform 0.2s;
-      padding: 0 5px;
+      display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; transition: transform 0.2s; padding: 0 4px;
     }
-    .color-option:hover {
-      transform: translateY(-5px);
-    }
+    .color-option:hover { transform: translateY(-4px); }
     .color-option.active .swatch {
-      border: 3px solid white;
-      box-shadow: 0 0 15px rgba(255,255,255,0.8);
+      border: 3px solid #fff;
+      box-shadow: 0 0 14px rgba(255,255,255,0.8);
     }
     .swatch {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      border: 3px solid transparent;
-      transition: all 0.2s;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 3px solid transparent; transition: all 0.2s;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
     }
     .label {
-      color: white;
-      font-size: 0.7rem;
-      margin-top: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      opacity: 0.8;
-      font-weight: 500;
-      text-align: center;
+      color: #fff; font-size: 0.62rem; margin-top: 5px;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      opacity: 0.8; text-align: center;
     }
     .price-tag {
-      color: #ffaa00;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-top: 2px;
+      color: #ffaa00; font-size: 0.7rem; font-weight: 600; margin-top: 2px;
     }
-
-    /* Calculator row */
     .calc-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 15px;
-      background: rgba(0,0,0,0.4);
-      padding: 10px 20px;
-      border-radius: 40px;
-      border-top: 1px solid rgba(255,255,255,0.1);
-      color: white;
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; background: rgba(0,0,0,0.35);
+      padding: 8px 16px; border-radius: 36px;
+      border-top: 1px solid rgba(255,255,255,0.08);
     }
     .calc-row label {
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      opacity: 0.8;
+      font-size: 0.8rem; text-transform: uppercase;
+      letter-spacing: 0.8px; opacity: 0.8;
     }
     .calc-row input {
-      width: 70px;
-      padding: 8px 10px;
-      border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(0,0,0,0.5);
-      color: white;
-      font-size: 1.1rem;
-      font-weight: 600;
-      text-align: center;
-      outline: none;
-      transition: border-color 0.2s;
+      width: 60px; padding: 6px 8px; border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.45); color: #fff;
+      font-size: 1rem; font-weight: 600; text-align: center; outline: none;
     }
-    .calc-row input:focus {
-      border-color: #ffaa00;
-    }
+    .calc-row input:focus { border-color: #ffaa00; }
     .calc-row button {
-      background: #ffaa00;
-      border: none;
-      color: #111;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      font-size: 1.4rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: #ffaa00; border: none; color: #111;
+      width: 32px; height: 32px; border-radius: 50%;
+      font-size: 1.3rem; font-weight: 700; cursor: pointer;
       transition: background 0.2s, transform 0.1s;
-      line-height: 1;
-      box-shadow: 0 2px 8px rgba(255,170,0,0.4);
+      box-shadow: 0 2px 6px rgba(255,170,0,0.4);
+      display: flex; align-items: center; justify-content: center;
     }
-    .calc-row button:hover {
-      background: #ffc34d;
-    }
-    .calc-row button:active {
-      transform: scale(0.95);
-    }
-    .calc-row .divider {
-      width: 1px;
-      height: 30px;
-      background: rgba(255,255,255,0.2);
-    }
+    .calc-row button:hover { background: #ffc34d; }
+    .calc-row button:active { transform: scale(0.94); }
+    .calc-row .divider { width: 1px; height: 26px; background: rgba(255,255,255,0.18); }
     .calc-row .total-inline {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #ffaa00;
-      min-width: 100px;
-      text-align: right;
+      font-size: 1rem; font-weight: 600; color: #ffaa00;
+      min-width: 100px; text-align: right;
     }
 
-    @media (max-width: 800px) {
-      #controls { padding: 15px; gap: 8px; bottom: 15px; }
-      .swatch { width: 35px; height: 35px; }
-      .label { font-size: 0.55rem; }
-      .price-tag { font-size: 0.65rem; }
-      #price-total { font-size: 1rem; padding: 10px 20px; }
-      #price-total .grand { font-size: 1.3rem; }
-      #info h1 { font-size: 1rem; }
-      .calc-row { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
-      .calc-row label { font-size: 0.7rem; }
-      .calc-row input { width: 55px; font-size: 0.9rem; }
-      .calc-row .total-inline { font-size: 0.9rem; min-width: 70px; }
+    /* ---------- INFO PAGES (Contact / Checkout) ---------- */
+    .info-page {
+      display: flex; align-items: center; justify-content: center;
+      height: 100%; padding: 30px 20px; overflow-y: auto;
     }
-    @media (max-width: 500px) {
-      .color-row { gap: 10px; }
-      .swatch { width: 30px; height: 30px; }
+    .card {
+      background: rgba(14, 18, 28, 0.96);
+      backdrop-filter: blur(16px);
+      padding: 36px 42px;
+      border-radius: 28px;
+      max-width: 720px; width: 100%;
+      border: 1px solid rgba(255,170,0,0.28);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+    }
+    .card h2 {
+      color: #ffaa00; margin-bottom: 20px; font-weight: 400;
+      letter-spacing: 2px; border-bottom: 1px solid rgba(255,170,0,0.25);
+      padding-bottom: 12px;
+    }
+    .form-group {
+      margin-bottom: 16px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .form-group label { color: #b0b4c0; font-size: 0.82rem; letter-spacing: 0.8px; }
+    .form-group input, .form-group textarea, .form-group select {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #fff; font-size: 0.95rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: #ffaa00; }
+    .form-group textarea { resize: vertical; min-height: 70px; }
+    .btn {
+      background: #ffaa00; border: none; color: #111;
+      padding: 13px 28px; border-radius: 36px;
+      font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 1px; cursor: pointer;
+      transition: background 0.2s; width: 100%; margin-top: 8px;
+    }
+    .btn:hover { background: #ffc34d; }
+    .contact-detail {
+      display: flex; align-items: center; gap: 14px;
+      margin: 14px 0; color: #c0c4d0; font-size: 0.95rem;
+    }
+    .contact-detail span:first-child { font-size: 1.3rem; }
+    .summary-item {
+      display: flex; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+      color: #d0d4e0; font-size: 0.92rem;
+    }
+    .summary-total {
+      display: flex; justify-content: space-between;
+      padding: 16px 0 6px; font-size: 1.3rem;
+      font-weight: 700; color: #ffaa00;
+    }
+    .checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+    .note { color: #888; font-size: 0.8rem; margin-top: 12px; line-height: 1.5; }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 860px) {
+      .brand { font-size: 1rem; }
+      .nav-links button { font-size: 0.7rem; padding: 6px 9px; }
+      .checkout-grid { grid-template-columns: 1fr; }
+      .card { padding: 24px 20px; }
+      .swatch { width: 34px; height: 34px; }
+      .label { font-size: 0.52rem; }
+      .price-tag { font-size: 0.6rem; }
+      .price-panel { min-width: 150px; padding: 10px 18px; }
+      .price-panel .grand { font-size: 1.1rem; }
+      .top-info h1 { font-size: 0.9rem; }
+      .calc-row { flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
+      .calc-row input { width: 50px; font-size: 0.85rem; }
+      .calc-row .total-inline { font-size: 0.85rem; min-width: 70px; }
+    }
+    @media (max-width: 560px) {
+      #navbar { flex-direction: column; height: auto; padding: 8px 12px; gap: 6px; }
+      .brand { font-size: 0.95rem; }
+      .page { top: 108px; height: calc(100vh - 108px); }
+      .nav-links { gap: 3px; }
+      .nav-links button { font-size: 0.62rem; padding: 5px 8px; }
+      .color-row { gap: 8px; }
+      .swatch { width: 28px; height: 28px; }
+      .label { font-size: 0.45rem; }
+      .price-tag { font-size: 0.55rem; }
     }
   </style>
 </head>
 <body>
-  <div id="info">
-    <h1>✨ LUXE <span>INTERIOR</span> SHOWCASE</h1>
-  </div>
 
-  <!-- Price breakdown panel -->
-  <div id="price-total">
-    <div class="line"><span>Unit price:</span><span id="unitPriceDisplay">$2,499</span></div>
-    <div class="line"><span>Quantity:</span><span id="qtyDisplay">1</span></div>
-    <div class="line grand"><span>Total:</span><span id="totalPrice">$2,499</span></div>
-  </div>
-
-  <div id="controls">
-    <div class="color-row" id="colorRow">
-      <div class="color-option active" data-color="#e0e0e0" data-price="2499">
-        <div class="swatch" style="background: #e0e0e0;"></div>
-        <div class="label">Cloud Grey</div>
-        <div class="price-tag">$2,499</div>
-      </div>
-      <div class="color-option" data-color="#8b5a2b" data-price="2799">
-        <div class="swatch" style="background: #8b5a2b;"></div>
-        <div class="label">Walnut Brown</div>
-        <div class="price-tag">$2,799</div>
-      </div>
-      <div class="color-option" data-color="#2e4a62" data-price="3199">
-        <div class="swatch" style="background: #2e4a62;"></div>
-        <div class="label">Deep Ocean</div>
-        <div class="price-tag">$3,199</div>
-      </div>
-      <div class="color-option" data-color="#6b8e7a" data-price="2899">
-        <div class="swatch" style="background: #6b8e7a;"></div>
-        <div class="label">Sage Green</div>
-        <div class="price-tag">$2,899</div>
-      </div>
-      <div class="color-option" data-color="#b87c4b" data-price="2999">
-        <div class="swatch" style="background: #b87c4b;"></div>
-        <div class="label">Terracotta</div>
-        <div class="price-tag">$2,999</div>
-      </div>
+  <!-- ================= NAVBAR ================= -->
+  <div id="navbar">
+    <div class="brand">
+      <span class="dot"></span>
+      PRIME HOUSE <span>INTERIORS</span>
     </div>
-
-    <!-- Calculator row -->
-    <div class="calc-row">
-      <label>Qty</label>
-      <button id="decreaseQty" title="Decrease">−</button>
-      <input type="number" id="qtyInput" value="1" min="1" max="99" step="1">
-      <button id="increaseQty" title="Increase">+</button>
-      <div class="divider"></div>
-      <span class="total-inline" id="calcTotal">$2,499</span>
+    <div class="nav-links">
+      <button class="active" data-page="living">Living Room</button>
+      <button data-page="wardrobe">Wardrobe</button>
+      <button data-page="kitchen">Kitchen</button>
+      <button data-page="bedroom">Bedroom</button>
+      <button data-page="contact">Contact Us</button>
+      <button data-page="checkout">Checkout</button>
     </div>
   </div>
 
-  <!-- Import Three.js and OrbitControls -->
+  <!-- ================= LIVING ROOM ================= -->
+  <div id="living" class="page active">
+    <div class="canvas-container" id="canvas-living"></div>
+    <div class="top-info"><h1>✦ PRIME HOUSE <span>· LIVING ROOM</span></h1></div>
+    <div class="price-panel" id="price-living">
+      <div class="line"><span>Unit price:</span><span id="unit-living">KSh 249,000</span></div>
+      <div class="line"><span>Quantity:</span><span id="qty-living">1</span></div>
+      <div class="line grand"><span>Total:</span><span id="total-living">KSh 249,000</span></div>
+    </div>
+    <div class="bottom-controls" id="controls-living">
+      <div class="color-row" id="colors-living">
+        <div class="color-option active" data-color="#e0e0e0" data-price="249000">
+          <div class="swatch" style="background:#e0e0e0;"></div>
+          <div class="label">Cloud Grey</div><div class="price-tag">KSh 249K</div>
+        </div>
+        <div class="color-option" data-color="#8b5a2b" data-price="279000">
+          <div class="swatch" style="background:#8b5a2b;"></div>
+          <div class="label">Walnut</div><div class="price-tag">KSh 279K</div>
+        </div>
+        <div class="color-option" data-color="#2e4a62" data-price="319000">
+          <div class="swatch" style="background:#2e4a62;"></div>
+          <div class="label">Deep Ocean</div><div class="price-tag">KSh 319K</div>
+        </div>
+        <div class="color-option" data-color="#6b8e7a" data-price="289000">
+          <div class="swatch" style="background:#6b8e7a;"></div>
+          <div class="label">Sage Green</div><div class="price-tag">KSh 289K</div>
+        </div>
+        <div class="color-option" data-color="#b87c4b" data-price="299000">
+          <div class="swatch" style="background:#b87c4b;"></div>
+          <div class="label">Terracotta</div><div class="price-tag">KSh 299K</div>
+        </div>
+      </div>
+      <div class="calc-row">
+        <label>Qty</label>
+        <button id="dec-living">−</button>
+        <input type="number" id="qty-input-living" value="1" min="1" max="99" step="1">
+        <button id="inc-living">+</button>
+        <div class="divider"></div>
+        <span class="total-inline" id="calc-total-living">KSh 249,000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= WARDROBE ================= -->
+  <div id="wardrobe" class="page">
+    <div class="canvas-container" id="canvas-wardrobe"></div>
+    <div class="top-info"><h1>✦ PRIME HOUSE <span>· WARDROBE</span></h1></div>
+    <div class="price-panel" id="price-wardrobe">
+      <div class="line"><span>Unit price:</span><span id="unit-wardrobe">KSh 349,000</span></div>
+      <div class="line"><span>Quantity:</span><span id="qty-wardrobe">1</span></div>
+      <div class="line grand"><span>Total:</span><span id="total-wardrobe">KSh 349,000</span></div>
+    </div>
+    <div class="bottom-controls" id="controls-wardrobe">
+      <div class="color-row" id="colors-wardrobe">
+        <div class="color-option active" data-color="#e8e0d0" data-price="349000">
+          <div class="swatch" style="background:#e8e0d0;"></div>
+          <div class="label">Cream</div><div class="price-tag">KSh 349K</div>
+        </div>
+        <div class="color-option" data-color="#6b5a4a" data-price="379000">
+          <div class="swatch" style="background:#6b5a4a;"></div>
+          <div class="label">Coffee</div><div class="price-tag">KSh 379K</div>
+        </div>
+        <div class="color-option" data-color="#3a4a5a" data-price="399000">
+          <div class="swatch" style="background:#3a4a5a;"></div>
+          <div class="label">Slate Blue</div><div class="price-tag">KSh 399K</div>
+        </div>
+        <div class="color-option" data-color="#7a6a5a" data-price="369000">
+          <div class="swatch" style="background:#7a6a5a;"></div>
+          <div class="label">Taupe</div><div class="price-tag">KSh 369K</div>
+        </div>
+        <div class="color-option" data-color="#d0c0b0" data-price="389000">
+          <div class="swatch" style="background:#d0c0b0;"></div>
+          <div class="label">Blush</div><div class="price-tag">KSh 389K</div>
+        </div>
+      </div>
+      <div class="calc-row">
+        <label>Qty</label>
+        <button id="dec-wardrobe">−</button>
+        <input type="number" id="qty-input-wardrobe" value="1" min="1" max="99" step="1">
+        <button id="inc-wardrobe">+</button>
+        <div class="divider"></div>
+        <span class="total-inline" id="calc-total-wardrobe">KSh 349,000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= KITCHEN ================= -->
+  <div id="kitchen" class="page">
+    <div class="canvas-container" id="canvas-kitchen"></div>
+    <div class="top-info"><h1>✦ PRIME HOUSE <span>· KITCHEN</span></h1></div>
+    <div class="price-panel" id="price-kitchen">
+      <div class="line"><span>Unit price:</span><span id="unit-kitchen">KSh 599,000</span></div>
+      <div class="line"><span>Quantity:</span><span id="qty-kitchen">1</span></div>
+      <div class="line grand"><span>Total:</span><span id="total-kitchen">KSh 599,000</span></div>
+    </div>
+    <div class="bottom-controls" id="controls-kitchen">
+      <div class="color-row" id="colors-kitchen">
+        <div class="color-option active" data-color="#f0f0f0" data-price="599000">
+          <div class="swatch" style="background:#f0f0f0;"></div>
+          <div class="label">Gloss White</div><div class="price-tag">KSh 599K</div>
+        </div>
+        <div class="color-option" data-color="#2a2a2a" data-price="649000">
+          <div class="swatch" style="background:#2a2a2a;"></div>
+          <div class="label">Matte Black</div><div class="price-tag">KSh 649K</div>
+        </div>
+        <div class="color-option" data-color="#5a4a3a" data-price="679000">
+          <div class="swatch" style="background:#5a4a3a;"></div>
+          <div class="label">Walnut</div><div class="price-tag">KSh 679K</div>
+        </div>
+        <div class="color-option" data-color="#3a5a6a" data-price="699000">
+          <div class="swatch" style="background:#3a5a6a;"></div>
+          <div class="label">Navy Blue</div><div class="price-tag">KSh 699K</div>
+        </div>
+        <div class="color-option" data-color="#7a8a7a" data-price="629000">
+          <div class="swatch" style="background:#7a8a7a;"></div>
+          <div class="label">Sage</div><div class="price-tag">KSh 629K</div>
+        </div>
+      </div>
+      <div class="calc-row">
+        <label>Qty</label>
+        <button id="dec-kitchen">−</button>
+        <input type="number" id="qty-input-kitchen" value="1" min="1" max="99" step="1">
+        <button id="inc-kitchen">+</button>
+        <div class="divider"></div>
+        <span class="total-inline" id="calc-total-kitchen">KSh 599,000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BEDROOM ================= -->
+  <div id="bedroom" class="page">
+    <div class="canvas-container" id="canvas-bedroom"></div>
+    <div class="top-info"><h1>✦ PRIME HOUSE <span>· BEDROOM</span></h1></div>
+    <div class="price-panel" id="price-bedroom">
+      <div class="line"><span>Unit price:</span><span id="unit-bedroom">KSh 419,000</span></div>
+      <div class="line"><span>Quantity:</span><span id="qty-bedroom">1</span></div>
+      <div class="line grand"><span>Total:</span><span id="total-bedroom">KSh 419,000</span></div>
+    </div>
+    <div class="bottom-controls" id="controls-bedroom">
+      <div class="color-row" id="colors-bedroom">
+        <div class="color-option active" data-color="#d4cfc4" data-price="419000">
+          <div class="swatch" style="background:#d4cfc4;"></div>
+          <div class="label">Warm Beige</div><div class="price-tag">KSh 419K</div>
+        </div>
+        <div class="color-option" data-color="#4a5a6a" data-price="449000">
+          <div class="swatch" style="background:#4a5a6a;"></div>
+          <div class="label">Storm Blue</div><div class="price-tag">KSh 449K</div>
+        </div>
+        <div class="color-option" data-color="#6b4a3a" data-price="469000">
+          <div class="swatch" style="background:#6b4a3a;"></div>
+          <div class="label">Mahogany</div><div class="price-tag">KSh 469K</div>
+        </div>
+        <div class="color-option" data-color="#8a9a8a" data-price="429000">
+          <div class="swatch" style="background:#8a9a8a;"></div>
+          <div class="label">Eucalyptus</div><div class="price-tag">KSh 429K</div>
+        </div>
+        <div class="color-option" data-color="#c9b8a8" data-price="439000">
+          <div class="swatch" style="background:#c9b8a8;"></div>
+          <div class="label">Sand</div><div class="price-tag">KSh 439K</div>
+        </div>
+      </div>
+      <div class="calc-row">
+        <label>Qty</label>
+        <button id="dec-bedroom">−</button>
+        <input type="number" id="qty-input-bedroom" value="1" min="1" max="99" step="1">
+        <button id="inc-bedroom">+</button>
+        <div class="divider"></div>
+        <span class="total-inline" id="calc-total-bedroom">KSh 419,000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONTACT ================= -->
+  <div id="contact" class="page">
+    <div class="info-page">
+      <div class="card">
+        <h2>GET IN TOUCH</h2>
+        <p style="color:#a0a4b0; margin-bottom:22px; line-height:1.6; font-size:0.92rem;">
+          Our design consultants in Nairobi are ready to help you create the perfect space. 
+          Reach out for a personalised quote or visit our showroom.
+        </p>
+        <div class="contact-detail"><span>📍</span><span>Prime House Interiors, Mombasa Road, Nairobi, Kenya</span></div>
+        <div class="contact-detail"><span>📞</span><span>+254 700 123 456 / +254 720 987 654</span></div>
+        <div class="contact-detail"><span>✉️</span><span>hello@primehouseinteriors.co.ke</span></div>
+        <div class="contact-detail"><span>🕒</span><span>Mon–Sat: 9am – 6pm · Sunday: By appointment</span></div>
+        <form id="contact-form" style="margin-top:24px;">
+          <div class="form-group"><label>Your Name</label><input type="text" placeholder="e.g. Wanjiku Kamau" required></div>
+          <div class="form-group"><label>Email Address</label><input type="email" placeholder="you@example.com" required></div>
+          <div class="form-group"><label>Message</label><textarea placeholder="Tell us about your project..."></textarea></div>
+          <button type="submit" class="btn">SEND MESSAGE</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CHECKOUT ================= -->
+  <div id="checkout" class="page">
+    <div class="info-page">
+      <div class="card" style="max-width:920px;">
+        <h2>ORDER CHECKOUT</h2>
+        <div class="checkout-grid">
+          <div>
+            <form id="checkout-form">
+              <div class="form-group"><label>Full Name</label><input type="text" placeholder="e.g. John Mwangi" required></div>
+              <div class="form-group"><label>Email</label><input type="email" placeholder="john@example.com" required></div>
+              <div class="form-group"><label>Delivery Address</label><input type="text" placeholder="e.g. Kilimani, Nairobi" required></div>
+              <div class="form-group"><label>Town / City</label><input type="text" placeholder="Nairobi" required></div>
+              <div class="form-group"><label>Payment Method</label>
+                <select>
+                  <option>M-Pesa</option>
+                  <option>Credit / Debit Card</option>
+                  <option>Bank Transfer</option>
+                  <option>Cash on Delivery</option>
+                </select>
+              </div>
+              <button type="submit" class="btn">PLACE ORDER</button>
+            </form>
+          </div>
+          <div>
+            <h3 style="color:#ffaa00; margin-bottom:16px; font-weight:400; letter-spacing:1px;">Order Summary</h3>
+            <div id="order-summary-items"></div>
+            <div class="summary-total"><span>Total</span><span id="order-total">KSh 0</span></div>
+            <p class="note">Prices include VAT. Delivery charges calculated at checkout. By placing your order you agree to our terms of service.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= THREE.JS ================= -->
   <script type="importmap">
     {
       "imports": {
@@ -297,516 +531,633 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    // --- Setup Scene ---
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x111122);
-    scene.fog = new THREE.FogExp2(0x111122, 0.015);
+    // ============================================================
+    // GLOBAL STATE (prices in KES)
+    // ============================================================
+    const state = {
+      living:   { unitPrice: 249000, quantity: 1, color: '#e0e0e0', name: 'Living Room Set' },
+      wardrobe: { unitPrice: 349000, quantity: 1, color: '#e8e0d0', name: 'Wardrobe Set' },
+      kitchen:  { unitPrice: 599000, quantity: 1, color: '#f0f0f0', name: 'Kitchen Set' },
+      bedroom:  { unitPrice: 419000, quantity: 1, color: '#d4cfc4', name: 'Bedroom Set' }
+    };
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(6, 4, 12);
-    camera.lookAt(0, 1, 0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputEncoding = THREE.sRGBEncoding;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
-    document.body.appendChild(renderer.domElement);
-
-    // --- Controls ---
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 1.5, 0);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.5;
-    controls.enableZoom = true;
-    controls.maxPolarAngle = Math.PI / 2.2;
-    controls.minDistance = 5;
-    controls.maxDistance = 25;
-
-    // --- Lighting ---
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-    scene.add(ambientLight);
-
-    const dirLight = new THREE.DirectionalLight(0xfff5e6, 1.2);
-    dirLight.position.set(5, 10, 7);
-    dirLight.castShadow = true;
-    dirLight.receiveShadow = true;
-    dirLight.shadow.mapSize.width = 1024;
-    dirLight.shadow.mapSize.height = 1024;
-    const d = 15;
-    dirLight.shadow.camera.left = -d;
-    dirLight.shadow.camera.right = d;
-    dirLight.shadow.camera.top = d;
-    dirLight.shadow.camera.bottom = -d;
-    dirLight.shadow.camera.near = 1;
-    dirLight.shadow.camera.far = 25;
-    scene.add(dirLight);
-
-    const backLight = new THREE.PointLight(0x4466ff, 0.4);
-    backLight.position.set(-3, 2, -5);
-    scene.add(backLight);
-
-    const fillLight1 = new THREE.PointLight(0xffaa88, 0.5);
-    fillLight1.position.set(2, 3, 2);
-    scene.add(fillLight1);
-    
-    const fillLight2 = new THREE.PointLight(0x88aaff, 0.3);
-    fillLight2.position.set(-2, 1, 4);
-    scene.add(fillLight2);
-
-    // --- Helper grid ---
-    const gridHelper = new THREE.GridHelper(20, 20, 0x888888, 0x444444);
-    gridHelper.position.y = -0.01;
-    scene.add(gridHelper);
-
-    // --- Furniture Group and Materials ---
-    const furnitureGroup = new THREE.Group();
-    scene.add(furnitureGroup);
-
-    let mainMaterial, secondaryMaterial, accentMaterial;
-    
-    function createMaterials(baseColor) {
-      mainMaterial = new THREE.MeshStandardMaterial({
-        color: baseColor,
-        roughness: 0.6,
-        metalness: 0.1,
-        emissive: new THREE.Color(0x000000)
-      });
-      
-      const darker = new THREE.Color(baseColor).multiplyScalar(0.8);
-      secondaryMaterial = new THREE.MeshStandardMaterial({
-        color: darker,
-        roughness: 0.7,
-        metalness: 0.1
-      });
-      
-      const lighter = new THREE.Color(baseColor).multiplyScalar(1.3);
-      accentMaterial = new THREE.MeshStandardMaterial({
-        color: lighter,
-        roughness: 0.5,
-        metalness: 0.1
-      });
-    }
-    
-    createMaterials(0xe0e0e0);
-
-    // --- Build Interior Scene ---
-
-    // Floor
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x2a2a3a, roughness: 0.8, metalness: 0.2 });
-    const floor = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.2, 64), floorMat);
-    floor.position.set(0, -0.1, 0);
-    floor.receiveShadow = true;
-    floor.castShadow = false;
-    scene.add(floor);
-
-    // Rug
-    const rugGeo = new THREE.CylinderGeometry(3.5, 3.5, 0.1, 64);
-    const rug = new THREE.Mesh(rugGeo, mainMaterial);
-    rug.position.set(0, 0.05, 0);
-    rug.receiveShadow = true;
-    rug.castShadow = true;
-    furnitureGroup.add(rug);
-
-    // Sofa Base
-    const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(4, 0.5, 1.8), mainMaterial);
-    sofaBase.position.set(0, 0.45, 1.5);
-    sofaBase.castShadow = true;
-    sofaBase.receiveShadow = true;
-    furnitureGroup.add(sofaBase);
-    
-    // Backrest
-    const backrest = new THREE.Mesh(new THREE.BoxGeometry(4, 1.2, 0.5), mainMaterial);
-    backrest.position.set(0, 1.0, 2.2);
-    backrest.castShadow = true;
-    backrest.receiveShadow = true;
-    furnitureGroup.add(backrest);
-    
-    // Armrests
-    const armLeft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.9, 1.8), secondaryMaterial);
-    armLeft.position.set(-1.8, 0.65, 1.5);
-    armLeft.castShadow = true;
-    armLeft.receiveShadow = true;
-    furnitureGroup.add(armLeft);
-    
-    const armRight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.9, 1.8), secondaryMaterial);
-    armRight.position.set(1.8, 0.65, 1.5);
-    armRight.castShadow = true;
-    armRight.receiveShadow = true;
-    furnitureGroup.add(armRight);
-    
-    // Seat cushions
-    const cushionPositions = [-1.2, 0, 1.2];
-    cushionPositions.forEach(x => {
-      const cushion = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 1.4), accentMaterial);
-      cushion.position.set(x, 0.8, 1.5);
-      cushion.castShadow = true;
-      cushion.receiveShadow = true;
-      furnitureGroup.add(cushion);
-    });
-    
-    // Back cushions
-    cushionPositions.forEach(x => {
-      const backCushion = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.3), accentMaterial);
-      backCushion.position.set(x, 1.3, 1.95);
-      backCushion.rotation.x = -0.2;
-      backCushion.castShadow = true;
-      backCushion.receiveShadow = true;
-      furnitureGroup.add(backCushion);
-    });
-
-    // Coffee table
-    const tableBaseMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.4, metalness: 0.8 });
-    const tableTopMat = new THREE.MeshStandardMaterial({ color: 0x88aacc, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.7 });
-    
-    const tableLegGeo = new THREE.CylinderGeometry(0.1, 0.15, 0.6, 8);
-    const tableLegPos = [[-1.2, 0.3, -0.2], [1.2, 0.3, -0.2], [-1.2, 0.3, 1.2], [1.2, 0.3, 1.2]];
-    tableLegPos.forEach(pos => {
-      const leg = new THREE.Mesh(tableLegGeo, tableBaseMat);
-      leg.position.set(pos[0], pos[1], pos[2]);
-      leg.castShadow = true;
-      leg.receiveShadow = true;
-      furnitureGroup.add(leg);
-    });
-    
-    const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.1, 32), tableTopMat);
-    tableTop.position.set(0, 0.65, 0.5);
-    tableTop.castShadow = true;
-    tableTop.receiveShadow = true;
-    furnitureGroup.add(tableTop);
-
-    // Accent chair
-    const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 1.2), secondaryMaterial);
-    chairSeat.position.set(-2.8, 0.6, -0.5);
-    chairSeat.castShadow = true;
-    chairSeat.receiveShadow = true;
-    furnitureGroup.add(chairSeat);
-    
-    const chairBack = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.3), secondaryMaterial);
-    chairBack.position.set(-2.8, 1.1, -1.0);
-    chairBack.castShadow = true;
-    chairBack.receiveShadow = true;
-    furnitureGroup.add(chairBack);
-    
-    const chairLegGeo = new THREE.CylinderGeometry(0.08, 0.1, 0.5, 6);
-    const chairLegPos = [[-3.3, 0.25, -0.9], [-2.3, 0.25, -0.9], [-3.3, 0.25, -0.1], [-2.3, 0.25, -0.1]];
-    chairLegPos.forEach(pos => {
-      const leg = new THREE.Mesh(chairLegGeo, tableBaseMat);
-      leg.position.set(pos[0], pos[1], pos[2]);
-      leg.castShadow = true;
-      leg.receiveShadow = true;
-      furnitureGroup.add(leg);
-    });
-
-    // Decorative pillows
-    const pillowGeo = new THREE.BoxGeometry(0.6, 0.6, 0.2);
-    const pillow1 = new THREE.Mesh(pillowGeo, accentMaterial);
-    pillow1.position.set(-1.2, 1.0, 1.95);
-    pillow1.rotation.z = 0.3;
-    pillow1.castShadow = true;
-    pillow1.receiveShadow = true;
-    furnitureGroup.add(pillow1);
-    
-    const pillow2 = new THREE.Mesh(pillowGeo, accentMaterial);
-    pillow2.position.set(1.2, 1.0, 1.95);
-    pillow2.rotation.z = -0.3;
-    pillow2.castShadow = true;
-    pillow2.receiveShadow = true;
-    furnitureGroup.add(pillow2);
-
-    // Side table with lamp
-    const sideTableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 16), new THREE.MeshStandardMaterial({ color: 0x4a4a5a, roughness: 0.3, metalness: 0.7 }));
-    sideTableTop.position.set(3.2, 0.8, -0.5);
-    sideTableTop.castShadow = true;
-    sideTableTop.receiveShadow = true;
-    furnitureGroup.add(sideTableTop);
-    
-    const sideTableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.8, 8), new THREE.MeshStandardMaterial({ color: 0x3a3a4a, roughness: 0.4, metalness: 0.8 }));
-    sideTableLeg.position.set(3.2, 0.4, -0.5);
-    sideTableLeg.castShadow = true;
-    sideTableLeg.receiveShadow = true;
-    furnitureGroup.add(sideTableLeg);
-    
-    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.15, 8), new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.2, metalness: 0.9 }));
-    lampBase.position.set(3.2, 0.95, -0.5);
-    lampBase.castShadow = true;
-    lampBase.receiveShadow = true;
-    furnitureGroup.add(lampBase);
-    
-    const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 6), new THREE.MeshStandardMaterial({ color: 0xaaaaaa, roughness: 0.2, metalness: 0.9 }));
-    lampPole.position.set(3.2, 1.35, -0.5);
-    lampPole.castShadow = true;
-    lampPole.receiveShadow = true;
-    furnitureGroup.add(lampPole);
-    
-    const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0xffeedd, roughness: 0.5, emissive: new THREE.Color(0x332211) }));
-    lampShade.position.set(3.2, 1.8, -0.5);
-    lampShade.castShadow = true;
-    lampShade.receiveShadow = true;
-    furnitureGroup.add(lampShade);
-
-    // Shelves
-    const shelfMat = new THREE.MeshStandardMaterial({ color: 0x5a5a6a, roughness: 0.6 });
-    const shelf1 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 0.6), shelfMat);
-    shelf1.position.set(-2, 2.2, -2.5);
-    shelf1.castShadow = true;
-    shelf1.receiveShadow = true;
-    furnitureGroup.add(shelf1);
-    
-    const shelf2 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.6), shelfMat);
-    shelf2.position.set(2.5, 2.6, -2.5);
-    shelf2.castShadow = true;
-    shelf2.receiveShadow = true;
-    furnitureGroup.add(shelf2);
-
-    // Plant
-    const potMat = new THREE.MeshStandardMaterial({ color: 0x8b6b4b, roughness: 0.7 });
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.4, 0.6, 8), potMat);
-    pot.position.set(-3.5, 0.4, 2.0);
-    pot.castShadow = true;
-    pot.receiveShadow = true;
-    furnitureGroup.add(pot);
-    
-    const stemMat = new THREE.MeshStandardMaterial({ color: 0x4a7a4a, roughness: 0.8 });
-    for (let i = 0; i < 5; i++) {
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0 + i*0.1, 4), stemMat);
-      stem.position.set(-3.5 + (i-2)*0.15, 0.9 + i*0.1, 2.0 + (i%2)*0.1);
-      stem.rotation.z = (i-2)*0.1;
-      stem.rotation.x = 0.2;
-      stem.castShadow = true;
-      stem.receiveShadow = true;
-      furnitureGroup.add(stem);
+    function formatKES(amount) {
+      return 'KSh ' + amount.toLocaleString('en-KE');
     }
 
-    // Floating orb
-    const orbMat = new THREE.MeshStandardMaterial({ color: 0xffaa55, emissive: new THREE.Color(0x331100) });
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16), orbMat);
-    orb.position.set(1.5, 2.8, -2.0);
-    orb.castShadow = true;
-    orb.receiveShadow = true;
-    furnitureGroup.add(orb);
+    // ============================================================
+    // SCENE HELPER
+    // ============================================================
+    function setupScene(containerId, bgColor = 0x111122) {
+      const container = document.getElementById(containerId);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(bgColor);
+      scene.fog = new THREE.FogExp2(bgColor, 0.015);
 
-    // Stars
-    const starsGeo = new THREE.BufferGeometry();
-    const starsCount = 800;
-    const starsPos = new Float32Array(starsCount * 3);
-    for (let i = 0; i < starsCount * 3; i += 3) {
-      starsPos[i] = (Math.random() - 0.5) * 200;
-      starsPos[i+1] = (Math.random() - 0.5) * 100;
-      starsPos[i+2] = (Math.random() - 0.5) * 200 - 50;
+      const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.set(6, 4, 12);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      container.appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 1.5, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.5;
+      controls.maxPolarAngle = Math.PI / 2.2;
+      controls.minDistance = 5;
+      controls.maxDistance = 25;
+      controls.enableZoom = true;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+
+      const dirLight = new THREE.DirectionalLight(0xfff5e6, 1.2);
+      dirLight.position.set(5, 10, 7);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      const d = 15;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.camera.near = 1;
+      dirLight.shadow.camera.far = 25;
+      scene.add(dirLight);
+
+      const backLight = new THREE.PointLight(0x4466ff, 0.4);
+      backLight.position.set(-3, 2, -5);
+      scene.add(backLight);
+
+      const fillLight1 = new THREE.PointLight(0xffaa88, 0.5);
+      fillLight1.position.set(2, 3, 2);
+      scene.add(fillLight1);
+
+      const gridHelper = new THREE.GridHelper(20, 20, 0x888888, 0x444444);
+      gridHelper.position.y = -0.01;
+      scene.add(gridHelper);
+
+      // Stars
+      const starsGeo = new THREE.BufferGeometry();
+      const starsCount = 600;
+      const starsPos = new Float32Array(starsCount * 3);
+      for (let i = 0; i < starsCount * 3; i += 3) {
+        starsPos[i] = (Math.random() - 0.5) * 200;
+        starsPos[i+1] = (Math.random() - 0.5) * 100;
+        starsPos[i+2] = (Math.random() - 0.5) * 200 - 50;
+      }
+      starsGeo.setAttribute('position', new THREE.BufferAttribute(starsPos, 3));
+      scene.add(new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.2, transparent: true, opacity: 0.5 })));
+
+      window.addEventListener('resize', () => {
+        if (container.clientWidth === 0 || container.clientHeight === 0) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      renderer.domElement.addEventListener('mousedown', () => { controls.autoRotate = false; });
+      renderer.domElement.addEventListener('touchstart', () => { controls.autoRotate = false; });
+
+      return { scene, camera, renderer, controls };
     }
-    starsGeo.setAttribute('position', new THREE.BufferAttribute(starsPos, 3));
-    const starsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.2, transparent: true, opacity: 0.5 });
-    const stars = new THREE.Points(starsGeo, starsMat);
-    scene.add(stars);
 
-    // ========== ADD A STYLIZED PERSON FOR SCALE ==========
-    const personGroup = new THREE.Group();
-    // Position the person standing near the coffee table, looking towards the sofa
-    personGroup.position.set(1.2, 0, -1.8);
-    // Rotate slightly to face the sofa area
-    personGroup.rotation.y = -0.3;
-    scene.add(personGroup);
+    // ============================================================
+    // LIVING ROOM
+    // ============================================================
+    function buildLivingRoom() {
+      const { scene, camera, renderer, controls } = setupScene('canvas-living');
+      camera.position.set(6, 4, 12); camera.lookAt(0, 1, 0);
 
-    // Person Materials (neutral tones)
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5d0b0, roughness: 0.7 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: 0x2a5a8a, roughness: 0.6 }); // blue shirt
-    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2a2a3a, roughness: 0.8 }); // dark pants
-    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.9 });
+      const base = new THREE.Color(state.living.color);
+      const mainMat = new THREE.MeshStandardMaterial({ color: base, roughness: 0.6, metalness: 0.1 });
+      const secMat = new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(0.8), roughness: 0.7, metalness: 0.1 });
+      const accMat = new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(1.3), roughness: 0.5, metalness: 0.1 });
 
-    // Body: torso (shirt)
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 1.0, 8), shirtMat);
-    torso.position.y = 1.1;
-    torso.castShadow = true;
-    torso.receiveShadow = true;
-    personGroup.add(torso);
+      const g = new THREE.Group(); scene.add(g);
 
-    // Head
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), skinMat);
-    head.position.y = 1.85;
-    head.castShadow = true;
-    head.receiveShadow = true;
-    personGroup.add(head);
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.2, 64),
+        new THREE.MeshStandardMaterial({ color: 0x2a2a3a, roughness: 0.8, metalness: 0.2 }));
+      floor.position.y = -0.1; floor.receiveShadow = true; scene.add(floor);
 
-    // Hair (simple cap)
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.29, 8, 8, 0, Math.PI * 2, 0, Math.PI / 2), hairMat);
-    hair.position.y = 1.9;
-    hair.castShadow = true;
-    hair.receiveShadow = true;
-    personGroup.add(hair);
+      const rug = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 0.1, 64), mainMat);
+      rug.position.y = 0.05; rug.receiveShadow = true; rug.castShadow = true; g.add(rug);
 
-    // Neck
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.15, 6), skinMat);
-    neck.position.y = 1.65;
-    neck.castShadow = true;
-    neck.receiveShadow = true;
-    personGroup.add(neck);
+      const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(4, 0.5, 1.8), mainMat);
+      sofaBase.position.set(0, 0.45, 1.5); sofaBase.castShadow = true; sofaBase.receiveShadow = true; g.add(sofaBase);
 
-    // Arms (shirt sleeves)
-    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.8, 6), shirtMat);
-    armL.position.set(-0.45, 1.25, 0);
-    armL.rotation.z = 0.15;
-    armL.rotation.x = 0.1;
-    armL.castShadow = true;
-    armL.receiveShadow = true;
-    personGroup.add(armL);
+      const backrest = new THREE.Mesh(new THREE.BoxGeometry(4, 1.2, 0.5), mainMat);
+      backrest.position.set(0, 1.0, 2.2); backrest.castShadow = true; backrest.receiveShadow = true; g.add(backrest);
 
-    const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.8, 6), shirtMat);
-    armR.position.set(0.45, 1.25, 0);
-    armR.rotation.z = -0.15;
-    armR.rotation.x = -0.1;
-    armR.castShadow = true;
-    armR.receiveShadow = true;
-    personGroup.add(armR);
+      [-1.8, 1.8].forEach(x => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.9, 1.8), secMat);
+        arm.position.set(x, 0.65, 1.5); arm.castShadow = true; arm.receiveShadow = true; g.add(arm);
+      });
 
-    // Hands (skin)
-    const handL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), skinMat);
-    handL.position.set(-0.65, 0.85, 0.05);
-    handL.castShadow = true;
-    handL.receiveShadow = true;
-    personGroup.add(handL);
+      [-1.2, 0, 1.2].forEach(x => {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 1.4), accMat);
+        c.position.set(x, 0.8, 1.5); c.castShadow = true; c.receiveShadow = true; g.add(c);
+        const bc = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.3), accMat);
+        bc.position.set(x, 1.3, 1.95); bc.rotation.x = -0.2; bc.castShadow = true; bc.receiveShadow = true; g.add(bc);
+      });
 
-    const handR = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), skinMat);
-    handR.position.set(0.65, 0.85, -0.05);
-    handR.castShadow = true;
-    handR.receiveShadow = true;
-    personGroup.add(handR);
+      const tableBaseMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.4, metalness: 0.8 });
+      const tableTopMat = new THREE.MeshStandardMaterial({ color: 0x88aacc, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.7 });
+      [[-1.2,0.3,-0.2],[1.2,0.3,-0.2],[-1.2,0.3,1.2],[1.2,0.3,1.2]].forEach(p => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.6, 8), tableBaseMat);
+        leg.position.set(p[0], p[1], p[2]); leg.castShadow = true; leg.receiveShadow = true; g.add(leg);
+      });
+      const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.1, 32), tableTopMat);
+      tableTop.position.set(0, 0.65, 0.5); tableTop.castShadow = true; tableTop.receiveShadow = true; g.add(tableTop);
 
-    // Legs (pants)
-    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.9, 8), pantsMat);
-    legL.position.set(-0.2, 0.45, 0);
-    legL.castShadow = true;
-    legL.receiveShadow = true;
-    personGroup.add(legL);
+      // Side table + lamp
+      const sideTop = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 16), new THREE.MeshStandardMaterial({ color: 0x4a4a5a, roughness: 0.3, metalness: 0.7 }));
+      sideTop.position.set(3.2, 0.8, -0.5); sideTop.castShadow = true; sideTop.receiveShadow = true; g.add(sideTop);
+      const sideLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.8, 8), new THREE.MeshStandardMaterial({ color: 0x3a3a4a, roughness: 0.4, metalness: 0.8 }));
+      sideLeg.position.set(3.2, 0.4, -0.5); sideLeg.castShadow = true; sideLeg.receiveShadow = true; g.add(sideLeg);
+      const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0xffeedd, roughness: 0.5, emissive: new THREE.Color(0x332211) }));
+      lampShade.position.set(3.2, 1.8, -0.5); lampShade.castShadow = true; lampShade.receiveShadow = true; g.add(lampShade);
 
-    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.9, 8), pantsMat);
-    legR.position.set(0.2, 0.45, 0);
-    legR.castShadow = true;
-    legR.receiveShadow = true;
-    personGroup.add(legR);
+      // Plant
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.4, 0.6, 8), new THREE.MeshStandardMaterial({ color: 0x8b6b4b, roughness: 0.7 }));
+      pot.position.set(-3.5, 0.4, 2.0); pot.castShadow = true; pot.receiveShadow = true; g.add(pot);
+      for (let i = 0; i < 5; i++) {
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0 + i*0.1, 4), new THREE.MeshStandardMaterial({ color: 0x4a7a4a, roughness: 0.8 }));
+        stem.position.set(-3.5 + (i-2)*0.15, 0.9 + i*0.1, 2.0 + (i%2)*0.1);
+        stem.rotation.z = (i-2)*0.1; stem.rotation.x = 0.2; stem.castShadow = true; stem.receiveShadow = true; g.add(stem);
+      }
 
-    // Shoes
-    const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.4), shoeMat);
-    shoeL.position.set(-0.2, 0.06, 0.08);
-    shoeL.castShadow = true;
-    shoeL.receiveShadow = true;
-    personGroup.add(shoeL);
+      // Person for scale
+      const pg = new THREE.Group(); pg.position.set(1.2, 0, -1.8); pg.rotation.y = -0.3; scene.add(pg);
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xb57a4a, roughness: 0.7 }); // warm Kenyan skin tone
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0x2a5a8a, roughness: 0.6 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2a2a3a, roughness: 0.8 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.95 });
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 1.0, 8), shirtMat);
+      torso.position.y = 1.1; torso.castShadow = true; torso.receiveShadow = true; pg.add(torso);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), skinMat);
+      head.position.y = 1.85; head.castShadow = true; head.receiveShadow = true; pg.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.29, 8, 8, 0, Math.PI*2, 0, Math.PI/2), hairMat);
+      hair.position.y = 1.9; hair.castShadow = true; hair.receiveShadow = true; pg.add(hair);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.15, 6), skinMat);
+      neck.position.y = 1.65; neck.castShadow = true; neck.receiveShadow = true; pg.add(neck);
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.8, 6), shirtMat);
+      armL.position.set(-0.45, 1.25, 0); armL.rotation.z = 0.15; armL.rotation.x = 0.1;
+      armL.castShadow = true; armL.receiveShadow = true; pg.add(armL);
+      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.8, 6), shirtMat);
+      armR.position.set(0.45, 1.25, 0); armR.rotation.z = -0.15; armR.rotation.x = -0.1;
+      armR.castShadow = true; armR.receiveShadow = true; pg.add(armR);
+      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.9, 8), pantsMat);
+      legL.position.set(-0.2, 0.45, 0); legL.castShadow = true; legL.receiveShadow = true; pg.add(legL);
+      const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.9, 8), pantsMat);
+      legR.position.set(0.2, 0.45, 0); legR.castShadow = true; legR.receiveShadow = true; pg.add(legR);
+      const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.4), shoeMat);
+      shoeL.position.set(-0.2, 0.06, 0.08); shoeL.castShadow = true; shoeL.receiveShadow = true; pg.add(shoeL);
+      const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.4), shoeMat);
+      shoeR.position.set(0.2, 0.06, 0.08); shoeR.castShadow = true; shoeR.receiveShadow = true; pg.add(shoeR);
 
-    const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.4), shoeMat);
-    shoeR.position.set(0.2, 0.06, 0.08);
-    shoeR.castShadow = true;
-    shoeR.receiveShadow = true;
-    personGroup.add(shoeR);
+      return { scene, camera, renderer, controls, mainMat, secMat, accMat };
+    }
 
-    // Add a subtle shadow catcher plane under the person? Not needed as floor receives shadows.
+    // ============================================================
+    // WARDROBE
+    // ============================================================
+    function buildWardrobe() {
+      const { scene, camera, renderer, controls } = setupScene('canvas-wardrobe', 0x1a1a22);
+      camera.position.set(4, 3.5, 9); camera.lookAt(0, 1.5, 0);
 
-    // Small idle animation for the person: slight breathing (shoulder movement) - not necessary, but could add subtle rotation
-    // We'll just keep static.
+      const base = new THREE.Color(state.wardrobe.color);
+      const mainMat = new THREE.MeshStandardMaterial({ color: base, roughness: 0.5, metalness: 0.1 });
+      const secMat = new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(0.75), roughness: 0.6, metalness: 0.1 });
 
-    // --- Animation Loop ---
+      const g = new THREE.Group(); scene.add(g);
+
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 0.2, 64),
+        new THREE.MeshStandardMaterial({ color: 0x222230, roughness: 0.8 }));
+      floor.position.y = -0.1; floor.receiveShadow = true; scene.add(floor);
+
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(10, 5, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x2a2a3a, roughness: 0.8 }));
+      wall.position.set(0, 2.5, -3.5); wall.receiveShadow = true; scene.add(wall);
+
+      const wardrobeBody = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3.2, 1.5), mainMat);
+      wardrobeBody.position.set(-1, 1.6, -1.5); wardrobeBody.castShadow = true; wardrobeBody.receiveShadow = true; g.add(wardrobeBody);
+
+      for (let i = 0; i < 4; i++) {
+        const door = new THREE.Mesh(new THREE.BoxGeometry(1.05, 2.8, 0.05),
+          new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(1.1), roughness: 0.4 }));
+        door.position.set(-2.35 + i*1.1 + 0.55, 1.6, -0.73); door.castShadow = true; door.receiveShadow = true; g.add(door);
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.05),
+          new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.2, metalness: 0.9 }));
+        handle.position.set(-2.35 + i*1.1 + 0.55 + 0.4, 1.6, -0.68); handle.castShadow = true; g.add(handle);
+      }
+
+      const shelfBody = new THREE.Mesh(new THREE.BoxGeometry(2, 2.5, 0.8), secMat);
+      shelfBody.position.set(2.2, 1.25, -1.8); shelfBody.castShadow = true; shelfBody.receiveShadow = true; g.add(shelfBody);
+
+      for (let i = 1; i <= 3; i++) {
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.05, 0.75),
+          new THREE.MeshStandardMaterial({ color: 0xaaaaaa, roughness: 0.3, metalness: 0.6 }));
+        shelf.position.set(2.2, i*0.6 + 0.3, -1.8); shelf.castShadow = true; shelf.receiveShadow = true; g.add(shelf);
+      }
+
+      const clothesColors = [0xcc6666, 0x6666cc, 0x66cc66, 0xccaa66, 0xaa66cc];
+      for (let i = 0; i < 5; i++) {
+        const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.4),
+          new THREE.MeshStandardMaterial({ color: clothesColors[i % clothesColors.length], roughness: 0.8 }));
+        cloth.position.set(2.2 + (i-2)*0.45, 1.1 + Math.floor(i/3)*0.6, -1.8);
+        cloth.castShadow = true; cloth.receiveShadow = true; g.add(cloth);
+      }
+
+      const mirrorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, 0.1),
+        new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.2, metalness: 0.9 }));
+      mirrorFrame.position.set(-2.8, 2.5, -2.4); mirrorFrame.castShadow = true; g.add(mirrorFrame);
+      const mirrorGlass = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.6, 0.05),
+        new THREE.MeshStandardMaterial({ color: 0xaaccff, roughness: 0.1, metalness: 0.9, transparent: true, opacity: 0.6 }));
+      mirrorGlass.position.set(-2.8, 2.5, -2.35); g.add(mirrorGlass);
+
+      const pendantCord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.0, 4),
+        new THREE.MeshStandardMaterial({ color: 0x666666, roughness: 0.5 }));
+      pendantCord.position.set(0.5, 3.7, 0.5); pendantCord.castShadow = true; g.add(pendantCord);
+      const pendantShade = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.5, 8),
+        new THREE.MeshStandardMaterial({ color: 0xffeedd, roughness: 0.5, emissive: new THREE.Color(0x332211) }));
+      pendantShade.position.set(0.5, 3.1, 0.5); pendantShade.castShadow = true; pendantShade.receiveShadow = true; g.add(pendantShade);
+
+      return { scene, camera, renderer, controls, mainMat, secMat };
+    }
+
+    // ============================================================
+    // KITCHEN
+    // ============================================================
+    function buildKitchen() {
+      const { scene, camera, renderer, controls } = setupScene('canvas-kitchen', 0x1a1a1a);
+      camera.position.set(5, 4, 10); camera.lookAt(0, 1.5, 0);
+
+      const base = new THREE.Color(state.kitchen.color);
+      const mainMat = new THREE.MeshStandardMaterial({ color: base, roughness: 0.4, metalness: 0.2 });
+      const secMat = new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(0.8), roughness: 0.5, metalness: 0.3 });
+
+      const g = new THREE.Group(); scene.add(g);
+
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 0.2, 64),
+        new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 }));
+      floor.position.y = -0.1; floor.receiveShadow = true; scene.add(floor);
+
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.8 }));
+      wall.position.set(0, 2, -4); wall.receiveShadow = true; scene.add(wall);
+
+      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(6, 0.1, 1.2),
+        new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.2, metalness: 0.8 }));
+      counterTop.position.set(0, 0.95, -1.5); counterTop.castShadow = true; counterTop.receiveShadow = true; g.add(counterTop);
+
+      const baseCab = new THREE.Mesh(new THREE.BoxGeometry(6, 0.85, 1.1), mainMat);
+      baseCab.position.set(0, 0.5, -1.5); baseCab.castShadow = true; baseCab.receiveShadow = true; g.add(baseCab);
+
+      const upperCab = new THREE.Mesh(new THREE.BoxGeometry(6, 1.2, 0.6), mainMat);
+      upperCab.position.set(0, 2.4, -2.3); upperCab.castShadow = true; upperCab.receiveShadow = true; g.add(upperCab);
+
+      for (let i = -2.5; i <= 2.5; i += 1.25) {
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.05),
+          new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.3, metalness: 0.9 }));
+        handle.position.set(i, 1.0, -1.0); handle.castShadow = true; g.add(handle);
+      }
+
+      const islandBase = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.85, 1.2), secMat);
+      islandBase.position.set(1.5, 0.5, 1.5); islandBase.castShadow = true; islandBase.receiveShadow = true; g.add(islandBase);
+
+      const islandTop = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.1, 1.3),
+        new THREE.MeshStandardMaterial({ color: 0xaaaaaa, roughness: 0.2, metalness: 0.7 }));
+      islandTop.position.set(1.5, 0.95, 1.5); islandTop.castShadow = true; islandTop.receiveShadow = true; g.add(islandTop);
+
+      for (let i = 0; i < 2; i++) {
+        const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.1, 12),
+          new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.7 }));
+        stoolSeat.position.set(0.8 + i*1.2, 0.7, 2.5); stoolSeat.castShadow = true; stoolSeat.receiveShadow = true; g.add(stoolSeat);
+        const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.7, 6),
+          new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.4, metalness: 0.8 }));
+        stoolLeg.position.set(0.8 + i*1.2, 0.35, 2.5); stoolLeg.castShadow = true; stoolLeg.receiveShadow = true; g.add(stoolLeg);
+      }
+
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.8),
+        new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.3, metalness: 0.8 }));
+      hood.position.set(-1.5, 3.3, -2.3); hood.castShadow = true; hood.receiveShadow = true; g.add(hood);
+
+      const sink = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x666666, roughness: 0.3, metalness: 0.9 }));
+      sink.position.set(-1.5, 1.01, -1.5); g.add(sink);
+
+      const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 6),
+        new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.2, metalness: 0.9 }));
+      faucet.position.set(-1.5, 1.2, -1.2); faucet.rotation.x = 0.4; faucet.castShadow = true; g.add(faucet);
+
+      return { scene, camera, renderer, controls, mainMat, secMat };
+    }
+
+    // ============================================================
+    // BEDROOM
+    // ============================================================
+    function buildBedroom() {
+      const { scene, camera, renderer, controls } = setupScene('canvas-bedroom', 0x151520);
+      camera.position.set(5, 4, 10); camera.lookAt(0, 1.2, 0);
+
+      const base = new THREE.Color(state.bedroom.color);
+      const mainMat = new THREE.MeshStandardMaterial({ color: base, roughness: 0.6, metalness: 0.1 });
+      const secMat = new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(0.8), roughness: 0.7, metalness: 0.1 });
+      const accMat = new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(1.2), roughness: 0.5, metalness: 0.1 });
+
+      const g = new THREE.Group(); scene.add(g);
+
+      // Floor
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.2, 64),
+        new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.85, metalness: 0.1 }));
+      floor.position.y = -0.1; floor.receiveShadow = true; scene.add(floor);
+
+      // Back wall
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(10, 5, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x2a2a3a, roughness: 0.9 }));
+      wall.position.set(0, 2.5, -3.5); wall.receiveShadow = true; scene.add(wall);
+
+      // Rug
+      const rug = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 0.1, 64), secMat);
+      rug.position.y = 0.05; rug.receiveShadow = true; rug.castShadow = true; g.add(rug);
+
+      // Bed base
+      const bedBase = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 5.2), mainMat);
+      bedBase.position.set(0, 0.35, 0.3); bedBase.castShadow = true; bedBase.receiveShadow = true; g.add(bedBase);
+
+      // Mattress
+      const mattress = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.4, 5.0),
+        new THREE.MeshStandardMaterial({ color: 0xf5f0e8, roughness: 0.8 }));
+      mattress.position.set(0, 0.75, 0.3); mattress.castShadow = true; mattress.receiveShadow = true; g.add(mattress);
+
+      // Duvet
+      const duvet = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.15, 4.0), accMat);
+      duvet.position.set(0, 0.98, 0.8); duvet.castShadow = true; duvet.receiveShadow = true; g.add(duvet);
+
+      // Pillows
+      [-0.8, 0.8].forEach(x => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.25, 0.7), accMat);
+        p.position.set(x, 1.05, -1.6); p.castShadow = true; p.receiveShadow = true; g.add(p);
+      });
+
+      // Headboard
+      const headboard = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.4, 0.25), mainMat);
+      headboard.position.set(0, 1.35, -2.3); headboard.castShadow = true; headboard.receiveShadow = true; g.add(headboard);
+
+      // Nightstands
+      [-2.3, 2.3].forEach(x => {
+        const ns = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), secMat);
+        ns.position.set(x, 0.3, -1.8); ns.castShadow = true; ns.receiveShadow = true; g.add(ns);
+        const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.1, 8),
+          new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.3, metalness: 0.9 }));
+        lampBase.position.set(x, 0.65, -1.8); lampBase.castShadow = true; g.add(lampBase);
+        const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6),
+          new THREE.MeshStandardMaterial({ color: 0xaaaaaa, roughness: 0.3, metalness: 0.9 }));
+        lampPole.position.set(x, 0.85, -1.8); lampPole.castShadow = true; g.add(lampPole);
+        const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.3, 8),
+          new THREE.MeshStandardMaterial({ color: 0xffeedd, roughness: 0.5, emissive: new THREE.Color(0x332211) }));
+        lampShade.position.set(x, 1.05, -1.8); lampShade.castShadow = true; lampShade.receiveShadow = true; g.add(lampShade);
+      });
+
+      // Dresser (opposite wall)
+      const dresser = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 0.6), secMat);
+      dresser.position.set(0, 0.45, -3.1); dresser.castShadow = true; dresser.receiveShadow = true; g.add(dresser);
+
+      // Wardrobe (small)
+      const wardrobe = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 0.7), mainMat);
+      wardrobe.position.set(3.5, 1.2, -2.9); wardrobe.castShadow = true; wardrobe.receiveShadow = true; g.add(wardrobe);
+
+      // Mirror
+      const mirrorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.4, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.2, metalness: 0.9 }));
+      mirrorFrame.position.set(0, 1.9, -3.4); mirrorFrame.castShadow = true; g.add(mirrorFrame);
+      const mirrorGlass = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.25, 0.03),
+        new THREE.MeshStandardMaterial({ color: 0xaaccff, roughness: 0.1, metalness: 0.9, transparent: true, opacity: 0.6 }));
+      mirrorGlass.position.set(0, 1.9, -3.35); g.add(mirrorGlass);
+
+      // Ceiling pendant
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 4),
+        new THREE.MeshStandardMaterial({ color: 0x666666, roughness: 0.5 }));
+      cord.position.set(0, 4.1, 0.5); cord.castShadow = true; g.add(cord);
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.5, 8),
+        new THREE.MeshStandardMaterial({ color: 0xffeedd, roughness: 0.5, emissive: new THREE.Color(0x332211) }));
+      shade.position.set(0, 3.3, 0.5); shade.castShadow = true; shade.receiveShadow = true; g.add(shade);
+
+      return { scene, camera, renderer, controls, mainMat, secMat, accMat };
+    }
+
+    // ============================================================
+    // INIT SCENES
+    // ============================================================
+    const livingRefs   = buildLivingRoom();
+    const wardrobeRefs = buildWardrobe();
+    const kitchenRefs  = buildKitchen();
+    const bedroomRefs  = buildBedroom();
+
     function animate() {
       requestAnimationFrame(animate);
-      controls.update();
-      if (orb) {
-        orb.position.y = 2.8 + Math.sin(Date.now() * 0.002) * 0.1;
-      }
-      // Slight idle bob for person? No, keep still for realism.
-      renderer.render(scene, camera);
+      [livingRefs, wardrobeRefs, kitchenRefs, bedroomRefs].forEach(r => {
+        if (r) { r.controls.update(); r.renderer.render(r.scene, r.camera); }
+      });
     }
-    
     animate();
 
-    // --- INTERACTIVE LOGIC: Color + Price + Calculator ---
-    const colorOptions = document.querySelectorAll('.color-option');
-    const unitPriceDisplay = document.getElementById('unitPriceDisplay');
-    const qtyDisplay = document.getElementById('qtyDisplay');
-    const totalPriceEl = document.getElementById('totalPrice');
-    const calcTotalEl = document.getElementById('calcTotal');
-    const qtyInput = document.getElementById('qtyInput');
-    const decreaseBtn = document.getElementById('decreaseQty');
-    const increaseBtn = document.getElementById('increaseQty');
-
-    let currentUnitPrice = 2499;
-    let currentQuantity = 1;
-
-    function updatePriceDisplay() {
-      const total = currentUnitPrice * currentQuantity;
-      const formattedTotal = `$${total.toLocaleString()}`;
-      
-      unitPriceDisplay.textContent = `$${currentUnitPrice.toLocaleString()}`;
-      qtyDisplay.textContent = currentQuantity;
-      totalPriceEl.textContent = formattedTotal;
-      calcTotalEl.textContent = formattedTotal;
-      qtyInput.value = currentQuantity;
+    // Resize on page switch
+    function resizePage(pageId) {
+      const page = document.getElementById(pageId);
+      const container = page.querySelector('.canvas-container');
+      if (!container) return;
+      [livingRefs, wardrobeRefs, kitchenRefs, bedroomRefs].forEach(r => {
+        if (!r) return;
+        if (r.renderer.domElement.parentElement === container) {
+          r.camera.aspect = container.clientWidth / container.clientHeight;
+          r.camera.updateProjectionMatrix();
+          r.renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+      });
     }
 
-    colorOptions.forEach(option => {
-      option.addEventListener('click', () => {
-        colorOptions.forEach(opt => opt.classList.remove('active'));
-        option.classList.add('active');
-        
-        const colorHex = option.dataset.color;
-        const price = parseInt(option.dataset.price);
-        currentUnitPrice = price;
-        
-        const newColor = new THREE.Color(colorHex);
-        mainMaterial.color.set(newColor);
-        const darker = newColor.clone().multiplyScalar(0.8);
-        secondaryMaterial.color.set(darker);
-        const lighter = newColor.clone().multiplyScalar(1.3);
-        accentMaterial.color.set(lighter);
-        
-        updatePriceDisplay();
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    const navButtons = document.querySelectorAll('#navbar button');
+    const pages = document.querySelectorAll('.page');
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.page;
+        navButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        pages.forEach(p => p.classList.remove('active'));
+        document.getElementById(target).classList.add('active');
+        setTimeout(() => resizePage(target), 20);
+        if (target === 'checkout') renderOrderSummary();
       });
     });
 
-    function setQuantity(q) {
-      currentQuantity = Math.min(99, Math.max(1, q));
-      updatePriceDisplay();
+    // ============================================================
+    // PER-SCENE UI LOGIC
+    // ============================================================
+    function setupSceneUI(key, refs, colorSelector, ids, applyColor) {
+      const stateObj = state[key];
+      const colors = document.querySelectorAll(`#${colorSelector} .color-option`);
+      const unitEl = document.getElementById(ids.unit);
+      const qtyEl = document.getElementById(ids.qty);
+      const totalEl = document.getElementById(ids.total);
+      const calcTotalEl = document.getElementById(ids.calcTotal);
+      const qtyInput = document.getElementById(ids.qtyInput);
+      const decBtn = document.getElementById(ids.dec);
+      const incBtn = document.getElementById(ids.inc);
+
+      function updateUI() {
+        const total = stateObj.unitPrice * stateObj.quantity;
+        const fmt = formatKES(total);
+        unitEl.textContent = formatKES(stateObj.unitPrice);
+        qtyEl.textContent = stateObj.quantity;
+        totalEl.textContent = fmt;
+        calcTotalEl.textContent = fmt;
+        qtyInput.value = stateObj.quantity;
+      }
+
+      colors.forEach(opt => {
+        opt.addEventListener('click', () => {
+          colors.forEach(o => o.classList.remove('active'));
+          opt.classList.add('active');
+          stateObj.color = opt.dataset.color;
+          stateObj.unitPrice = parseInt(opt.dataset.price);
+          const col = new THREE.Color(stateObj.color);
+          applyColor(refs, col);
+          updateUI();
+        });
+      });
+
+      decBtn.onclick = () => { stateObj.quantity = Math.max(1, stateObj.quantity - 1); updateUI(); };
+      incBtn.onclick = () => { stateObj.quantity = Math.min(99, stateObj.quantity + 1); updateUI(); };
+      qtyInput.oninput = (e) => {
+        let v = parseInt(e.target.value);
+        if (isNaN(v)) v = 1;
+        stateObj.quantity = Math.min(99, Math.max(1, v));
+        updateUI();
+      };
+      updateUI();
     }
 
-    decreaseBtn.addEventListener('click', () => setQuantity(currentQuantity - 1));
-    increaseBtn.addEventListener('click', () => setQuantity(currentQuantity + 1));
-
-    qtyInput.addEventListener('input', (e) => {
-      let val = parseInt(e.target.value);
-      if (isNaN(val)) val = 1;
-      setQuantity(val);
+    // LIVING
+    setupSceneUI('living', livingRefs, 'colors-living', {
+      unit: 'unit-living', qty: 'qty-living', total: 'total-living',
+      calcTotal: 'calc-total-living', qtyInput: 'qty-input-living',
+      dec: 'dec-living', inc: 'inc-living'
+    }, (r, c) => {
+      r.mainMat.color.set(c);
+      r.secMat.color.set(c.clone().multiplyScalar(0.8));
+      r.accMat.color.set(c.clone().multiplyScalar(1.3));
     });
 
-    qtyInput.addEventListener('blur', (e) => {
-      let val = parseInt(e.target.value);
-      if (isNaN(val) || val < 1) val = 1;
-      if (val > 99) val = 99;
-      setQuantity(val);
+    // WARDROBE
+    setupSceneUI('wardrobe', wardrobeRefs, 'colors-wardrobe', {
+      unit: 'unit-wardrobe', qty: 'qty-wardrobe', total: 'total-wardrobe',
+      calcTotal: 'calc-total-wardrobe', qtyInput: 'qty-input-wardrobe',
+      dec: 'dec-wardrobe', inc: 'inc-wardrobe'
+    }, (r, c) => {
+      r.mainMat.color.set(c);
+      r.secMat.color.set(c.clone().multiplyScalar(0.75));
     });
 
-    const activeOption = document.querySelector('.color-option.active');
-    if (activeOption) {
-      currentUnitPrice = parseInt(activeOption.dataset.price);
+    // KITCHEN
+    setupSceneUI('kitchen', kitchenRefs, 'colors-kitchen', {
+      unit: 'unit-kitchen', qty: 'qty-kitchen', total: 'total-kitchen',
+      calcTotal: 'calc-total-kitchen', qtyInput: 'qty-input-kitchen',
+      dec: 'dec-kitchen', inc: 'inc-kitchen'
+    }, (r, c) => {
+      r.mainMat.color.set(c);
+      r.secMat.color.set(c.clone().multiplyScalar(0.8));
+    });
+
+    // BEDROOM
+    setupSceneUI('bedroom', bedroomRefs, 'colors-bedroom', {
+      unit: 'unit-bedroom', qty: 'qty-bedroom', total: 'total-bedroom',
+      calcTotal: 'calc-total-bedroom', qtyInput: 'qty-input-bedroom',
+      dec: 'dec-bedroom', inc: 'inc-bedroom'
+    }, (r, c) => {
+      r.mainMat.color.set(c);
+      r.secMat.color.set(c.clone().multiplyScalar(0.8));
+      r.accMat.color.set(c.clone().multiplyScalar(1.2));
+    });
+
+    // ============================================================
+    // CHECKOUT
+    // ============================================================
+    function renderOrderSummary() {
+      const container = document.getElementById('order-summary-items');
+      const totalEl = document.getElementById('order-total');
+      let total = 0;
+      container.innerHTML = '';
+      ['living', 'wardrobe', 'kitchen', 'bedroom'].forEach(key => {
+        const s = state[key];
+        if (s.quantity > 0) {
+          const lineTotal = s.unitPrice * s.quantity;
+          total += lineTotal;
+          const div = document.createElement('div');
+          div.className = 'summary-item';
+          div.innerHTML = `<span>${s.name} × ${s.quantity}</span><span>${formatKES(lineTotal)}</span>`;
+          container.appendChild(div);
+        }
+      });
+      totalEl.textContent = formatKES(total);
     }
-    updatePriceDisplay();
 
-    // Disable auto-rotate on user interaction
-    renderer.domElement.addEventListener('mousedown', () => {
-      controls.autoRotate = false;
-    });
-    renderer.domElement.addEventListener('touchstart', () => {
-      controls.autoRotate = false;
+    // Forms
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Asante! Your message has been received. Our Nairobi design team will reach out shortly.');
+      e.target.reset();
     });
 
-    // Window resize
-    window.addEventListener('resize', onWindowResize, false);
-    function onWindowResize() {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    }
+    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const total = ['living','wardrobe','kitchen','bedroom'].reduce((sum, k) => sum + state[k].unitPrice * state[k].quantity, 0);
+      alert(`Asante sana! Your order of ${formatKES(total)} has been placed.\nA confirmation will be sent to your email.\n(Prime House Interiors — Demo Checkout)`);
+      e.target.reset();
+      ['living','wardrobe','kitchen','bedroom'].forEach(k => { state[k].quantity = 1; });
+      // Refresh UI
+      document.querySelectorAll('.calc-row input').forEach(inp => inp.value = 1);
+      // Update displays (re-use each page's update via manual refresh)
+      ['living','wardrobe','kitchen','bedroom'].forEach(key => {
+        const ids = {
+          living:   { unit:'unit-living', qty:'qty-living', total:'total-living', calcTotal:'calc-total-living' },
+          wardrobe: { unit:'unit-wardrobe', qty:'qty-wardrobe', total:'total-wardrobe', calcTotal:'calc-total-wardrobe' },
+          kitchen:  { unit:'unit-kitchen', qty:'qty-kitchen', total:'total-kitchen', calcTotal:'calc-total-kitchen' },
+          bedroom:  { unit:'unit-bedroom', qty:'qty-bedroom', total:'total-bedroom', calcTotal:'calc-total-bedroom' }
+        }[key];
+        const total = state[key].unitPrice * state[key].quantity;
+        document.getElementById(ids.unit).textContent = formatKES(state[key].unitPrice);
+        document.getElementById(ids.qty).textContent = state[key].quantity;
+        document.getElementById(ids.total).textContent = formatKES(total);
+        document.getElementById(ids.calcTotal).textContent = formatKES(total);
+      });
+      renderOrderSummary();
+    });
+
+    // Initial summary
+    renderOrderSummary();
+
+    // Resize all on load
+    setTimeout(() => {
+      resizePage('living');
+      resizePage('wardrobe');
+      resizePage('kitchen');
+      resizePage('bedroom');
+    }, 100);
+
   </script>
 </body>
 </html>
